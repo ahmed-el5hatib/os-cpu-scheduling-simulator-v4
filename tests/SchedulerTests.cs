@@ -115,49 +115,23 @@ public class SchedulerTests
     }
 
     [Fact]
-    public void PriorityPreemptive_Classic()
+    public void Sjf_Classic()
     {
-        // P1(0,7,prio 3) P2(2,4,1) P3(4,1,4) P4(5,4,2)
-        // P1 0-2; P2 (prio 1) preempts 2-6; P4 (prio 2) 6-10; P1 10-15; P3 15-16
-        var r = new PriorityPreemptive().Run(Make(("P1", 0, 7, 3), ("P2", 2, 4, 1), ("P3", 4, 1, 4), ("P4", 5, 4, 2)), 0);
-        Assert.Equal("P1:0-2 P2:2-6 P4:6-10 P1:10-15 P3:15-16", G(r));
-        Assert.Equal(15, Get(r, "P1").Completion);
-        Assert.Equal(6, Get(r, "P2").Completion);
-        Assert.Equal(16, Get(r, "P3").Completion);
-        Assert.Equal(10, Get(r, "P4").Completion);
-        Assert.Equal(9, r.AverageTurnaround);   // (15+4+12+5)/4
-        Assert.Equal(5, r.AverageWaiting);      // (8+0+11+1)/4
+        // AT: P1 0, P2 2, P3 4, P4 5   BT: 7, 4, 1, 4   (textbook example)
+        var r = new Sjf().Run(Make(("P1", 0, 7, 0), ("P2", 2, 4, 0), ("P3", 4, 1, 0), ("P4", 5, 4, 0)), 0);
+        Assert.Equal("P1:0-7 P3:7-8 P2:8-12 P4:12-16", G(r));
+        Assert.Equal(0, Get(r, "P1").Waiting);
+        Assert.Equal(6, Get(r, "P2").Waiting);
+        Assert.Equal(3, Get(r, "P3").Waiting);
+        Assert.Equal(7, Get(r, "P4").Waiting);
+        Assert.Equal(4, r.AverageWaiting);
     }
 
     [Fact]
-    public void PriorityPreemptive_HigherPriorityArrivalInterrupts()
+    public void Sjf_TieGoesToEarlierArrival()
     {
-        // P1 (prio 3) is interrupted at time 1 by P2 (prio 1), then continues.
-        var r = new PriorityPreemptive().Run(Make(("P1", 0, 4, 3), ("P2", 1, 2, 1)), 0);
-        Assert.Equal("P1:0-1 P2:1-3 P1:3-6", G(r));
-        Assert.Equal(2, Get(r, "P1").Waiting);
-    }
-
-    [Fact]
-    public void PriorityPreemptive_EqualPriority_DoesNotPreempt()
-    {
-        var r = new PriorityPreemptive().Run(Make(("P1", 0, 4, 2), ("P2", 1, 2, 2)), 0);
-        Assert.Equal("P1:0-4 P2:4-6", G(r));
-    }
-
-    [Fact]
-    public void PriorityPreemptive_EqualPriorityWaiting_EarlierArrivalFirst()
-    {
-        // P1 (prio 1) runs 0-3. P2 and P3 (both prio 2) wait; P2 arrived first.
-        var r = new PriorityPreemptive().Run(Make(("P1", 0, 3, 1), ("P3", 2, 1, 2), ("P2", 1, 1, 2)), 0);
-        Assert.Equal("P1:0-3 P2:3-4 P3:4-5", G(r));
-    }
-
-    [Fact]
-    public void PriorityPreemptive_LowerPriorityArrivalDoesNotInterrupt_AndIdleAtStart()
-    {
-        var r = new PriorityPreemptive().Run(Make(("P1", 2, 3, 1), ("P2", 3, 1, 5)), 0);
-        Assert.Equal("Idle:0-2 P1:2-5 P2:5-6", G(r));
+        var r = new Sjf().Run(Make(("P1", 0, 5, 0), ("P2", 2, 3, 0), ("P3", 1, 3, 0)), 0);
+        Assert.Equal("P1:0-5 P3:5-8 P2:8-11", G(r));
     }
 
     [Fact]
@@ -201,8 +175,9 @@ public class SchedulerTests
     }
 
     [Fact]
-    public void Catalog_HasFourAlgorithms_SrtfPriorityFcfsRr()
+    public void Catalog_HasFourAlgorithms_FcfsSjfSrtfRr()
     {
         Assert.Equal(4, AlgorithmCatalog.GetAlgorithms().Count);
+        foreach (var a in AlgorithmCatalog.GetAlgorithms()) Assert.False(a.NeedsPriority);
     }
 }

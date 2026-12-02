@@ -6,7 +6,7 @@ You choose an algorithm, enter the processes, and the program shows the **Gantt 
 
 This is a **fourth, separate project** (see also [v1](https://github.com/ahmed-el5hatib/os-cpu-scheduling-simulator),
 [v2](https://github.com/ahmed-el5hatib/os-cpu-scheduling-simulator-v2) and
-[v3](https://github.com/ahmed-el5hatib/os-cpu-scheduling-simulator-v3)). It implements FCFS, SRTF, Priority (Preemptive)
+[v3](https://github.com/ahmed-el5hatib/os-cpu-scheduling-simulator-v3)). It implements FCFS, SJF (Non-Preemptive), SRTF
 and Round Robin, and has a soft **"Lavender" theme** (pale purple window, violet accents, pastel Gantt colors). The code is written to be **simple and easy to read**: plain C#, one small class per
 algorithm, comments on every step.
 
@@ -14,13 +14,14 @@ algorithm, comments on every step.
 
 | Algorithm | Notes |
 |---|---|
-| SRTF (Preemptive SJF) | The process with the least remaining time runs. A new arrival with less remaining time preempts the running process |
-| Priority (Preemptive) | **Smaller number = higher priority** (1 is the highest). A new arrival with a higher priority preempts the running process |
 | FCFS | First Come First Served |
+| SJF (Non-Preemptive) | The shortest burst among the arrived processes runs to the end. Tie: earlier arrival first |
+| SRTF (Preemptive SJF) | The process with the least remaining time runs. A new arrival with less remaining time preempts the running process |
 | Round Robin | The user enters the **Time Quantum** |
 
-Tie rules for the two preemptive algorithms: equal key -> the running process keeps the CPU (no preemption);
+SRTF tie rules: equal remaining time -> the running process keeps the CPU (no preemption);
 otherwise the earlier arrival goes first; otherwise the one listed first in the table.
+None of these four algorithms uses priorities, so the table has no Priority column.
 
 ## Download and run (no installation)
 
@@ -34,8 +35,8 @@ otherwise the earlier arrival goes first; otherwise the one listed first in the 
 ## How to use
 
 1. **Select** the algorithm from the drop-down list.
-2. **Enter the processes** in the table: PID, Arrival Time (AT), Burst Time (BT) and Priority
-   (the Priority column appears only for Priority scheduling). For Round Robin also enter the **Time Quantum**.
+2. **Enter the processes** in the table: PID, Arrival Time (AT) and Burst Time (BT).
+   For Round Robin also enter the **Time Quantum**.
    Use *Add Process*, *Remove Selected* or *Load Example*.
 3. Press **Run Simulation**. You get the Gantt chart, CT / TAT / WT for each process,
    the average TAT and WT, and the CPU utilization.
@@ -55,19 +56,19 @@ src/Core/   The scheduling logic. No user interface code here.
   Process.cs                  One process (input + results)
   ScheduleResult.cs           Gantt slices, averages, CPU utilization
   Scheduler.cs                Base class of every algorithm
-  PreemptiveScheduler.cs      The shared one-time-unit-at-a-time loop of SRTF and Priority (preemptive)
-  Srtf.cs  PriorityPreemptive.cs
-  NonPreemptiveScheduler.cs   The shared loop used by FCFS
-  Fcfs.cs  RoundRobin.cs
+  PreemptiveScheduler.cs      The shared one-time-unit-at-a-time loop used by SRTF
+  Srtf.cs
+  NonPreemptiveScheduler.cs   The shared loop used by FCFS and SJF
+  Fcfs.cs  Sjf.cs  RoundRobin.cs
   AlgorithmCatalog.cs         The list of algorithms shown in the app
 src/App/    The WinForms window
   MainForm.cs                 Controls and events
   GanttPanel.cs               Draws the Gantt chart
   Theme.cs                    All colors and fonts of the Lavender theme
-tests/      Unit tests (xUnit) with hand-calculated examples (19 tests)
+tests/      Unit tests (xUnit) with hand-calculated examples (16 tests)
 ```
 
-Start reading from `Fcfs.cs`, then `Srtf.cs` and `PreemptiveScheduler.cs`, then `RoundRobin.cs`.
+Start reading from `Fcfs.cs`, then `Sjf.cs`, then `Srtf.cs` and `PreemptiveScheduler.cs`, then `RoundRobin.cs`.
 
 ## Adding an algorithm
 
